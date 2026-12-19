@@ -1,0 +1,32 @@
+Latka XKB for Linux Mint / Cinnamon / X11
+=========================================
+
+Registers a separate XKB layout "Belarusian (Latka)" (indicator "BEL").
+In Cinnamon: System Settings -> Keyboard -> Layouts -> + -> Belarusian (Latka).
+Quick test in the current X11 session:  latka-enable
+
+Single key (right Alt is AltGr; Shift gives the capital):
+  Q = Ĭ (й)   W = Ŭ (ў)   E = Ē (е)   J = Ā (я)   X = Č (ч)
+
+AltGr + key:
+  E = e (э)   Q = q   W = w   J = j   X = x   (Latin letters stay reachable)
+  S = Ś (сь)  Z = Ź (зь)  C = Ć (ць)  N = Ń (нь)  L = Ĺ (ль)
+  U = Ū (ю)   O = Ō (ё)   G = Ğ (ґ)
+  [ = Š (ш)   ; = Ž (ж)   ' = ʹ (ь, U+02B9)
+  V = Č, ] = Č (duplicates of X, kept on purpose)
+
+Other Latka letters use their US Latin positions: a b v g d z i k l m n o p r
+s t u f h c y (with the AltGr forms listed above for г/ґ, х, с/сь, etc.). The
+Cyrillic apostrophe is written "-" in Latka: the ordinary minus key.
+
+Typography (outside the table): AltGr+, « ; AltGr+. » ; AltGr+Shift+, „ ;
+AltGr+Shift+. “ ; AltGr+- — ; AltGr+Shift+- –
+
+Known limitation: Ctrl+Q/W/E/X/J send Ĭ/Ŭ/Ē/Č/Ā keysyms, so applications that
+match shortcuts by keysym may not see Ctrl+X (cut) and similar. Test your
+applications; if they misbehave keep a second layout (e.g. US) in the list.
+
+If an xkb-data update replaces the registry files, the package re-adds its
+entry automatically (dpkg trigger); manual fix: sudo latka-register add
+
+This version targets X11. It has not been tested under Wayland.

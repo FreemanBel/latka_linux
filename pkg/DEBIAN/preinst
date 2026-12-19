@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+TARGET=/usr/share/X11/xkb/symbols/latka
+if [ "$1" = install ] && [ -e "$TARGET" ]; then
+    if dpkg-query -S "$TARGET" 2>/dev/null | grep -q '^latka-xkb:'; then
+        exit 0
+    fi
+    echo "latka-xkb: refusing to overwrite an existing XKB symbols file: $TARGET" >&2
+    exit 1
+fi
+exit 0

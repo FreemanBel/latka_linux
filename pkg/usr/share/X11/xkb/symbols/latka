@@ -1,0 +1,68 @@
+// Latka XKB -- Belarusian Latin ("Latka"), QWERTY-compatible layout.
+// Reference: the Latka transliteration table (https://www.cmok.info/latka),
+// also reproduced in README.md.
+//
+// The base is plain US QWERTY (us(basic)). Nothing is inherited from the
+// "latin" symbols file: its AltGr level differs between xkb-data versions and
+// carries dead keys, ss, o-slash, arrows and so on that Latka does not use.
+//
+// Single key (the frequent letters; Latin q w e j x are moved to AltGr):
+//   Q = Ĭ (й)   W = Ŭ (ў)   E = Ē (е)   J = Ā (я)   X = Č (ч)
+//
+// AltGr (right Alt); Shift+AltGr gives the capital letter:
+//   E = e (э)   Q = q   W = w   J = j   X = x
+//   S = Ś (сь)  Z = Ź (зь)  C = Ć (ць)  N = Ń (нь)  L = Ĺ (ль)
+//   U = Ū (ю)   O = Ō (ё)   G = Ğ (ґ)
+//   [ = Š (ш)   ; = Ž (ж)   ' = ʹ (ь, U+02B9)
+//   V = Č, ] = Č   (duplicates of the X key, kept on purpose)
+// The Cyrillic apostrophe is written "-" in Latka: that is the ordinary
+// minus/hyphen key.
+//
+// Typography (not part of the table, kept deliberately small):
+//   AltGr+,  «    AltGr+.  »    AltGr+Shift+,  „    AltGr+Shift+.  “
+//   AltGr+-  —    AltGr+Shift+-  –
+//
+// Key types are given explicitly so the result does not depend on the
+// automatic type guessing of a particular xkbcomp/libxkbcommon version.
+//   FOUR_LEVEL_ALPHABETIC: letter keys (Caps Lock selects the capital level).
+//   FOUR_LEVEL: keys that also carry punctuation (Š Ž Č ʹ « » „ “ — –); Caps
+//               Lock does not pick a level there, but clients still capitalise
+//               the letter, so Caps Lock + AltGr+[ gives Š.
+
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "us(basic)"
+
+    name[Group1] = "Belarusian (Latka)";
+
+    // --- Frequent letters on a single keypress ---------------------------
+    replace key <AD01> { [ ibreve,  Ibreve,  q, Q ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // Q: Ĭ
+    replace key <AD02> { [ ubreve,  Ubreve,  w, W ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // W: Ŭ
+    replace key <AD03> { [ emacron, Emacron, e, E ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // E: Ē
+    replace key <AC07> { [ amacron, Amacron, j, J ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // J: Ā
+    replace key <AB02> { [ ccaron,  Ccaron,  x, X ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // X: Č
+
+    // --- AltGr + letter ---------------------------------------------------
+    replace key <AC02> { [ s, S, sacute,  Sacute  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+S: Ś
+    replace key <AB01> { [ z, Z, zacute,  Zacute  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+Z: Ź
+    replace key <AB04> { [ v, V, ccaron,  Ccaron  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+V: Č (duplicate of X)
+    replace key <AB03> { [ c, C, cacute,  Cacute  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+C: Ć
+    replace key <AB06> { [ n, N, nacute,  Nacute  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+N: Ń
+    replace key <AC09> { [ l, L, lacute,  Lacute  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+L: Ĺ
+    replace key <AD07> { [ u, U, umacron, Umacron ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+U: Ū
+    replace key <AD09> { [ o, O, omacron, Omacron ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+O: Ō
+    replace key <AC05> { [ g, G, gbreve,  Gbreve  ], type[Group1] = "FOUR_LEVEL_ALPHABETIC" }; // AltGr+G: Ğ
+
+    // --- AltGr + punctuation key ---------------------------
+    replace key <AD11> { [ bracketleft,  braceleft,  scaron, Scaron ], type[Group1] = "FOUR_LEVEL" }; // AltGr+[: Š
+    replace key <AD12> { [ bracketright, braceright, ccaron, Ccaron ], type[Group1] = "FOUR_LEVEL" }; // AltGr+]: Č (duplicate of X)
+    replace key <AC10> { [ semicolon,    colon,      zcaron, Zcaron ], type[Group1] = "FOUR_LEVEL" }; // AltGr+;: Ž
+    replace key <AC11> { [ apostrophe,   quotedbl,   U02B9,  U02B9  ], type[Group1] = "FOUR_LEVEL" }; // AltGr+': ʹ (ь)
+
+    // --- Typography -------------------------------------------------------
+    replace key <AB08> { [ comma,  less,    guillemotleft,  doublelowquotemark ], type[Group1] = "FOUR_LEVEL" }; // « „
+    replace key <AB09> { [ period, greater, guillemotright, leftdoublequotemark ], type[Group1] = "FOUR_LEVEL" }; // » “
+    replace key <AE11> { [ minus,  underscore, emdash,      endash             ], type[Group1] = "FOUR_LEVEL" }; // — –
+
+    include "level3(ralt_switch)"
+};

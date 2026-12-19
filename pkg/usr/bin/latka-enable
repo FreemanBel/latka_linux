@@ -1,0 +1,14 @@
+#!/bin/sh
+# Switch the current X11 session to the Latka layout (until the desktop
+# environment re-applies its own layout list).  For a permanent setup add
+# "Belarusian (Latka)" in the desktop's keyboard settings.
+set -eu
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
+    echo "latka-enable: this package targets X11; the current session is Wayland." >&2
+    exit 1
+fi
+if [ -z "${DISPLAY:-}" ]; then
+    echo "latka-enable: DISPLAY is not set; run this inside an X11 session." >&2
+    exit 1
+fi
+exec setxkbmap -layout latka "$@"

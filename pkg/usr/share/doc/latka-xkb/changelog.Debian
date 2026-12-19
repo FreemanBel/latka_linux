@@ -1,0 +1,37 @@
+latka-xkb (0.2.2) unstable; urgency=medium
+
+  * latka-register: preserve CRLF line endings, fsync the directory after an
+    atomic replace, and leave foreign layouts named "latka" in .lst alone
+    (refuse to add when one exists).
+  * tests: always compile the repository symbols/latka even when a package is
+    installed; normalise copies of the system registry files so the suite
+    passes with latka-xkb installed; cover CRLF files and foreign .lst lines.
+  * docs: full transliteration table and Latka vs Łacinka notes in README.md,
+    install/usage notes, build/test dependencies, LICENSE and CONTRIBUTING.
+  * package metadata: update Maintainer.
+
+ -- Freeman <FreemanBel@users.noreply.github.com>  Sat, 19 Dec 2026 18:30:00 +0000
+
+latka-xkb (0.2.1) unstable; urgency=medium
+
+  * symbols: revert the Š/Ž/Ś/Ź moves of 0.2.0 to the 0.1.3 positions
+    (Š AltGr+[, Ž AltGr+;, Ś AltGr+S, Ź AltGr+Z) and keep the duplicate Č on
+    AltGr+V and AltGr+] on purpose.
+
+ -- Freeman <FreemanBel@users.noreply.github.com>  Sat, 19 Dec 2026 15:00:00 +0000
+
+latka-xkb (0.2.0) unstable; urgency=medium
+
+  * symbols: add the soft sign (ь -> U+02B9) that was missing from the table
+    coverage; remove the triple Č (AltGr+V, AltGr+]); put Š and Ž on
+    AltGr+S / AltGr+Z, Ś and Ź on AltGr+[ / AltGr+].
+  * symbols: base on us(basic) instead of "latin"; explicit key types;
+    deliberate typography block (« » „ “ — –).
+  * latka-register: fix evdev.lst handling (entry landed outside the layout
+    section, removal ate the blank separator), make add idempotent and remove
+    byte-exact, also register in base.xml/base.lst, follow symlinks.
+  * maintainer scripts: registry failures no longer block dpkg or removal.
+  * package: drop stray __pycache__, compress changelog, add md5sums,
+    normalise permissions.
+
+ -- Freeman <FreemanBel@users.noreply.github.com>  Sat, 19 Dec 2026 12:00:00 +0000

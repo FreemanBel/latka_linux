@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-22.04
+          - ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon0 libxml2-utils python3 x11-xkb-utils xkb-data
+
+      - name: Run tests
+        run: ./run-tests.sh
+
+      - name: Build package
+        run: |
+          mkdir -p /tmp/latka-dist
+          ./build.sh /tmp/latka-dist
+          dpkg-deb -I /tmp/latka-dist/*.deb
+          dpkg-deb -c /tmp/latka-dist/*.deb

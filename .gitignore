@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Build artifacts (published in GitHub Releases, never committed)
+*.deb
+*.sha256
+*.buildinfo
+*.changes
+latka-xkb_*/
+latka-xkb-*-source.*
+dist/
+
+# Editors and virtual environments
+.venv/
+.idea/
+.vscode/
+*.swp

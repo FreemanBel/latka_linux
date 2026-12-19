@@ -1,0 +1,231 @@
+#!/usr/bin/python3
+"""Register / unregister the Latka layout in XKB's GUI registry.
+
+    latka-register [--rules-dir DIR] {add|remove}
+
+Edits evdev.xml / evdev.lst (Cinnamon, GNOME, KDE, ...) and base.xml / base.lst
+(localectl, installers) in /usr/share/X11/xkb/rules.  The edit is a marked
+block, so it is idempotent: `add` twice gives the same bytes as `add` once, and
+`remove` restores the original files byte for byte.
+"""
+import argparse
+import os
+import re
+import stat
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+DEFAULT_RULES_DIR = Path('/usr/share/X11/xkb/rules')
+RULESETS = ('evdev', 'base')          # evdev is required, base is optional
+NAME = 'latka'
+BEGIN = '<!-- BEGIN latka-xkb layout -->'
+END = '<!-- END latka-xkb layout -->'
+
+XML_BLOCK = f'''    {BEGIN}
+    <layout>
+      <configItem>
+        <name>{NAME}</name>
+        <shortDescription>bel</shortDescription>
+        <description>Belarusian (Latka)</description>
+        <countryList>
+          <iso3166Id>BY</iso3166Id>
+        </countryList>
+        <languageList>
+          <iso639Id>bel</iso639Id>
+        </languageList>
+      </configItem>
+      <variantList/>
+    </layout>
+    {END}
+'''
+LST_LINE = f'  {NAME:<15} Belarusian (Latka)'
+
+BLOCK_RE = re.compile(
+    r'^[ \t]*' + re.escape(BEGIN) + r'.*?' + re.escape(END) + r'[ \t]*(?:\r?\n|$)',
+    re.DOTALL | re.MULTILINE)
+LAYOUTLIST_END_RE = re.compile(r'^[ \t]*</layoutList>', re.MULTILINE)
+
+
+def _newline(text: str) -> str:
+    return '\r\n' if '\r\n' in text else '\n'
+
+
+class RegistryError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- file I/O --
+
+def atomic_write(path: Path, data: str) -> None:
+    """Replace `path` (following symlinks) keeping mode and ownership."""
+    target = path.resolve()
+    old = target.stat()
+    fd, tmp_name = tempfile.mkstemp(prefix=target.name + '.latka.', dir=str(target.parent))
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='') as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp_name, stat.S_IMODE(old.st_mode))
+        try:
+            os.chown(tmp_name, old.st_uid, old.st_gid)
+        except PermissionError:
+            pass
+        os.replace(tmp_name, target)
+        # Make the rename itself durable too (best effort).
+        try:
+            flags = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
+            dir_fd = os.open(str(target.parent), flags)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except OSError:
+            pass
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+# --------------------------------------------------------------------- XML --
+
+def xml_without_block(xml: str) -> str:
+    return BLOCK_RE.sub('', xml)
+
+
+def xml_add(xml: str, source: Path) -> str:
+    stripped = xml_without_block(xml)       # drop our own (possibly older) block
+    try:
+        root = ET.fromstring(stripped)
+    except ET.ParseError as exc:
+        raise RegistryError(f'cannot parse {source}: {exc}') from exc
+    for layout in root.findall('./layoutList/layout'):
+        name = layout.find('./configItem/name')
+        if name is not None and (name.text or '').strip() == NAME:
+            raise RegistryError(
+                f'{source} already has a layout named "{NAME}" that is not ours; refusing to touch it')
+    matches = list(LAYOUTLIST_END_RE.finditer(stripped))
+    if len(matches) != 1:
+        raise RegistryError(f'cannot find a single </layoutList> in {source}')
+    pos = matches[0].start()
+    block = XML_BLOCK.replace('\n', _newline(stripped))
+    new_xml = stripped[:pos] + block + stripped[pos:]
+    ET.fromstring(new_xml)                  # validate before touching the system file
+    return new_xml
+
+
+def xml_remove(xml: str) -> str:
+    new_xml = xml_without_block(xml)
+    if new_xml != xml:
+        ET.fromstring(new_xml)
+    return new_xml
+
+
+# --------------------------------------------------------------------- LST --
+
+def _layout_section(lines):
+    """Return (first, end) indexes of the entries of the `! layout` section."""
+    for i, line in enumerate(lines):
+        if line.strip() == '! layout':
+            j = i + 1
+            while j < len(lines) and lines[j].strip() and not lines[j].lstrip().startswith('!'):
+                j += 1
+            return i + 1, j
+    return None
+
+
+# Any layout line with our name: "  latka   <description>".  Variant lines look
+# like "  latka   by: <description>" and are left alone.
+LST_ENTRY_RE = re.compile(r'^[ \t]+' + NAME + r'[ \t]+(?![\w-]+:)\S')
+# Only lines with a description written by latka-xkb (current or legacy) are
+# ours.  A foreign layout named "latka" must be refused/left alone, just like
+# in the XML file.
+LST_OUR_RE = re.compile(
+    r'^[ \t]*' + NAME + r'[ \t]+Belarusian(?: Latin)? \(Latka\)[ \t\r]*$')
+
+
+def lst_remove(lst: str) -> str:
+    """Drop our entry wherever it is, including the misplaced one that 0.1.x
+    wrote after the blank line that ends the layout section."""
+    lines = lst.split('\n')
+    out, i = [], 0
+    while i < len(lines):
+        if LST_OUR_RE.match(lines[i]):
+            stray = out and not out[-1].strip() and i + 1 < len(lines) and not lines[i + 1].strip()
+            i += 2 if stray else 1          # a stray entry also takes its trailing blank line
+            continue
+        out.append(lines[i])
+        i += 1
+    return '\n'.join(out)
+
+
+def lst_add(lst: str, source: Path) -> str:
+    for line in lst.split('\n'):
+        if LST_ENTRY_RE.match(line) and not LST_OUR_RE.match(line):
+            raise RegistryError(
+                f'{source} already has a layout named "{NAME}" that is not ours; refusing to touch it')
+    lines = lst_remove(lst).split('\n')     # also migrates lines of older versions
+    sec = _layout_section(lines)
+    if sec is None:
+        raise RegistryError(f'cannot find the "! layout" section in {source}')
+    _, end = sec
+    suffix = '\r' if _newline(lst) == '\r\n' else ''
+    lines.insert(end, LST_LINE + suffix)    # last entry of the section, before its blank line
+    return '\n'.join(lines)
+
+
+# ------------------------------------------------------------------ driver --
+
+def process(rules_dir: Path, ruleset: str, action: str) -> bool:
+    xml_path = rules_dir / f'{ruleset}.xml'
+    lst_path = rules_dir / f'{ruleset}.lst'
+    if not xml_path.is_file() or not lst_path.is_file():
+        if ruleset == RULESETS[0]:
+            raise RegistryError(f'{xml_path} / {lst_path} not found; is xkb-data installed?')
+        return False
+    with xml_path.open(encoding='utf-8', newline='') as f:
+        xml = f.read()
+    with lst_path.open(encoding='utf-8', newline='') as f:
+        lst = f.read()
+    if action == 'add':
+        new_xml, new_lst = xml_add(xml, xml_path), lst_add(lst, lst_path)
+    else:
+        new_xml, new_lst = xml_remove(xml), lst_remove(lst)
+    if new_xml != xml:
+        atomic_write(xml_path, new_xml)
+    if new_lst != lst:
+        atomic_write(lst_path, new_lst)
+    return True
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog='latka-register', description=__doc__.split('\n')[0])
+    ap.add_argument('--rules-dir', type=Path, default=DEFAULT_RULES_DIR, help=argparse.SUPPRESS)
+    ap.add_argument('action', choices=('add', 'remove'))
+    args = ap.parse_args(argv)
+
+    if not os.access(args.rules_dir, os.W_OK):
+        print('latka-register: no write access to %s (run with sudo)' % args.rules_dir, file=sys.stderr)
+        return 1
+    failed = False
+    done = []
+    for rs in RULESETS:
+        try:
+            if process(args.rules_dir, rs, args.action):
+                done.append(rs)
+        except (RegistryError, OSError, ET.ParseError) as exc:
+            print(f'latka-register: {rs}: {exc}', file=sys.stderr)
+            failed = True
+    if done:
+        what = 'registered as "Belarusian (Latka)" in' if args.action == 'add' else 'removed from'
+        print(f'Latka {what} the XKB layout list ({", ".join(done)}).')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
