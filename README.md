@@ -73,15 +73,26 @@ key. These keys differ from US QWERTY:
 | . | . | > | » | “ |
 | - | - | _ | — | – |
 
-Cyrillic → key (Shift gives the capital; AltGr is the right Alt):
+Cyrillic → key. Shift gives the capital letter; AltGr is the right Alt key.
 
-    а a    б b    в v    г g    ґ AltGr+G    д d    е E*    ё AltGr+O
-    ж AltGr+;    з z    зь AltGr+Z
-    і i    й Q*    к k    л l    ль AltGr+L    м m    н n    нь AltGr+N
-    о o    п p    р r    с s    сь AltGr+S
-    т t    у u    ў W*    ф f    х h    ц c    ць AltGr+C    ч X*    ш AltGr+[
-    ы y    ь AltGr+'    э AltGr+E    ю AltGr+U    я J*    ’ -
-    * single key: Q=Ĭ W=Ŭ E=Ē J=Ā X=Č; plain q w e j x are on AltGr
+| Cyrillic | Key | Cyrillic | Key | Cyrillic | Key |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| а | a | б | b | в | v |
+| г | g | ґ | AltGr+G | д | d |
+| е | E * | ё | AltGr+O | ж | AltGr+; |
+| з | z | зь | AltGr+Z | і | i |
+| й | Q * | к | k | л | l |
+| ль | AltGr+L | м | m | н | n |
+| нь | AltGr+N | о | o | п | p |
+| р | r | с | s | сь | AltGr+S |
+| т | t | у | u | ў | W * |
+| ф | f | х | h | ц | c |
+| ць | AltGr+C | ч | X * | ш | AltGr+[ |
+| ы | y | ь | AltGr+' | э | AltGr+E |
+| ю | AltGr+U | я | J * | ’ | - |
+
+`*` — single keypress: `Q=Ĭ`, `W=Ŭ`, `E=Ē`, `J=Ā`, `X=Č`; plain
+`q w e j x` are on AltGr.
 
 ### Caps Lock
 
