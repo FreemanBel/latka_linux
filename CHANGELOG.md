@@ -1,3 +1,12 @@
+# Latka XKB 0.2.3
+
+- No layout changes.
+- Packaging: native `changelog.gz`, no empty `postrm`, `latka-register` called
+  via `PATH` in maintainer scripts, no `Vcs-*` fields in the binary control.
+- Man pages for `latka-enable` and `latka-register`.
+- CI: `lintian --fail-on error`.
+- README: Cyrillic key map as a table, link to the transliteration source.
+
 # Latka XKB 0.2.2
 
 - README: complete transliteration table (Latka vs official Łacinka), full

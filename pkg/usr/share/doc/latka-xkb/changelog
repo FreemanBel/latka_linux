@@ -1,3 +1,16 @@
+latka-xkb (0.2.3) unstable; urgency=medium
+
+  * No layout changes.
+  * Packaging: install the native changelog as changelog.gz, drop the empty
+    postrm, call latka-register from maintainer scripts via PATH, and remove
+    Vcs-* fields from the binary control file.
+  * Man pages: add latka-enable(1) and latka-register(8).
+  * CI: run lintian --fail-on error on the built package.
+  * Docs: render the Cyrillic key map as a table and link the transliteration
+    source in README.md.
+
+ -- Freeman <FreemanBel@users.noreply.github.com>  Sat, 19 Dec 2026 22:15:00 +0000
+
 latka-xkb (0.2.2) unstable; urgency=medium
 
   * latka-register: preserve CRLF line endings, fsync the directory after an
