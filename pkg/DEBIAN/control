@@ -6,8 +6,6 @@ Architecture: all
 Depends: xkb-data (>= 2.33), x11-xkb-utils, python3
 Maintainer: Freeman <FreemanBel@users.noreply.github.com>
 Homepage: https://github.com/FreemanBel/latka_linux
-Vcs-Git: https://github.com/FreemanBel/latka_linux.git
-Vcs-Browser: https://github.com/FreemanBel/latka_linux
 Description: Belarusian Latin (Latka) keyboard layout for X11
  QWERTY-compatible Belarusian Latin (Latka) layout for X11.
  Registers as a named layout in the XKB registry (evdev and base rule sets)

@@ -1,0 +1,49 @@
+.TH LATKA-REGISTER 8 "2026-12-19" "latka-xkb" "System Administration"
+.SH NAME
+latka-register \- register or unregister the Latka XKB layout
+.SH SYNOPSIS
+.B latka-register
+.RB [ \-\-rules\-dir
+.IR directory ]
+.RB { add | remove }
+.SH DESCRIPTION
+.B latka-register
+adds or removes the
+.B latka
+layout in the XKB registry files
+.RB ( evdev.xml ,
+.BR evdev.lst ,
+.BR base.xml ,
+.BR base.lst )
+under
+.IR /usr/share/X11/xkb/rules .
+The edit is a marked block, so
+.B add
+is idempotent and
+.B remove
+restores the original files.
+.PP
+The package calls this command from its maintainer scripts.  It can also be
+run manually after an
+.B xkb-data
+update.
+.SH OPTIONS
+.TP
+.BI \-\-rules\-dir " directory"
+Use
+.I directory
+instead of
+.IR /usr/share/X11/xkb/rules .
+This option is mainly for tests.
+.SH EXAMPLES
+.TP
+.B sudo latka-register add
+Add the layout to the registry.
+.TP
+.B sudo latka-register remove
+Remove the layout from the registry.
+.SH "SEE ALSO"
+.BR latka-enable (1),
+.BR setxkbmap (1)
+.SH AUTHOR
+Freeman

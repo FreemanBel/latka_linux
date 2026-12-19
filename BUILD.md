@@ -6,9 +6,10 @@ Target: Linux Mint 21+ Cinnamon / X11, xkb-data >= 2.33.
     ./run-tests.sh            # layout tests (libxkbcommon) + registry tests (xkb-data)
 
 `build.sh` copies `pkg/` to a staging directory, fixes permissions, gzips the
-changelog, adds `md5sums` and `Installed-Size` and calls `dpkg-deb`. Never
-build inside `pkg/` and never run `latka-register` from there with a plain
-`python3`: that creates `__pycache__` which then ends up in the package.
+changelog and man pages, adds `md5sums` and `Installed-Size` and calls
+`dpkg-deb`. Never build inside `pkg/` and never run `latka-register` from
+there with a plain `python3`: that creates `__pycache__` which then ends up in
+the package.
 
 Build dependencies: a POSIX shell, coreutils (`du`, `md5sum`, `date`, `touch`),
 `gzip`, `sed`, `find`, `dpkg-deb` (package `dpkg`) and `xz` (for `-Zxz`).

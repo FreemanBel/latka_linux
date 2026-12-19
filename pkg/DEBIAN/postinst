@@ -1,10 +1,12 @@
 #!/bin/sh
 set -e
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
 case "${1:-}" in
   configure|triggered)
     # Never let a registry problem break dpkg: the layout itself still works
     # through "setxkbmap latka".
-    if ! /usr/sbin/latka-register add; then
+    if ! latka-register add; then
         echo "latka-xkb: could not update the XKB layout registry;" \
              "retry with: sudo latka-register add" >&2
     fi

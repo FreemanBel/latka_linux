@@ -1,0 +1,34 @@
+.TH LATKA-ENABLE 1 "2026-12-19" "latka-xkb" "User Commands"
+.SH NAME
+latka-enable \- switch the current X11 session to the Latka layout
+.SH SYNOPSIS
+.B latka-enable
+.RI [ options ]
+.SH DESCRIPTION
+.B latka-enable
+runs
+.BR setxkbmap (1)
+with
+.BR "\-layout latka" .
+The change applies to the current X11 session only; the desktop environment
+may restore its own layout list later.
+.PP
+The command refuses to run when
+.B DISPLAY
+is unset or when the session is Wayland
+.RB ( XDG_SESSION_TYPE=wayland ).
+.SH OPTIONS
+All options are passed to
+.BR setxkbmap (1).
+For example:
+.PP
+.RS 4
+.nf
+latka-enable \-option lv3:menu_switch
+.fi
+.RE
+.SH "SEE ALSO"
+.BR setxkbmap (1),
+.BR latka-register (8)
+.SH AUTHOR
+Freeman

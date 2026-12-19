@@ -1,10 +1,12 @@
 #!/bin/sh
 set -e
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
 case "${1:-}" in
   remove|deconfigure)
-    if [ -x /usr/sbin/latka-register ]; then
+    if command -v latka-register >/dev/null 2>&1; then
       # A damaged registry file must not make the package impossible to remove.
-      /usr/sbin/latka-register remove || \
+      latka-register remove || \
         echo "latka-xkb: could not clean the XKB layout registry (see above)" >&2
     fi
     ;;

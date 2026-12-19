@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libxkbcommon0 libxml2-utils python3 x11-xkb-utils xkb-data
+            libxkbcommon0 libxml2-utils lintian python3 x11-xkb-utils xkb-data
 
       - name: Run tests
         run: ./run-tests.sh
@@ -33,3 +33,6 @@ jobs:
           ./build.sh /tmp/latka-dist
           dpkg-deb -I /tmp/latka-dist/*.deb
           dpkg-deb -c /tmp/latka-dist/*.deb
+
+      - name: Lint package
+        run: lintian --fail-on error /tmp/latka-dist/*.deb

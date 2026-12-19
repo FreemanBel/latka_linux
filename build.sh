@@ -13,19 +13,22 @@ trap 'rm -rf "$STAGE"' EXIT
 
 cp -a pkg/. "$STAGE/"
 find "$STAGE" -name __pycache__ -prune -exec rm -rf {} +
-gzip -9n "$STAGE/usr/share/doc/latka-xkb/changelog.Debian"
+gzip -9n "$STAGE/usr/share/doc/latka-xkb/changelog"
+if [ -d "$STAGE/usr/share/man" ]; then
+    find "$STAGE/usr/share/man" -type f ! -name '*.gz' -exec gzip -9n {} +
+fi
 
 find "$STAGE" -type d -exec chmod 0755 {} +
 find "$STAGE" -type f -exec chmod 0644 {} +
 chmod 0755 "$STAGE"/usr/bin/* "$STAGE"/usr/sbin/* \
-      "$STAGE"/DEBIAN/preinst "$STAGE"/DEBIAN/postinst "$STAGE"/DEBIAN/prerm "$STAGE"/DEBIAN/postrm
+      "$STAGE"/DEBIAN/preinst "$STAGE"/DEBIAN/postinst "$STAGE"/DEBIAN/prerm
 
 ( cd "$STAGE" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums )
 SIZE=$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)
 sed -i "/^Installed-Size:/d; /^Architecture:/a Installed-Size: $SIZE" "$STAGE/DEBIAN/control"
 
 # Reproducible: timestamps come from the newest changelog entry.
-SOURCE_DATE_EPOCH=$(date -u -d "$(sed -n 's/^ -- .*>  //p' pkg/usr/share/doc/latka-xkb/changelog.Debian | head -1)" +%s)
+SOURCE_DATE_EPOCH=$(date -u -d "$(sed -n 's/^ -- .*>  //p' pkg/usr/share/doc/latka-xkb/changelog | head -1)" +%s)
 export SOURCE_DATE_EPOCH
 find "$STAGE" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
