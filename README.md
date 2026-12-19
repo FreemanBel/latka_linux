@@ -3,7 +3,8 @@
 A **Belarusian (Latka)** keyboard layout for X11 (XKB layout name `latka`,
 indicator `BEL`) on a QWERTY keyboard.
 
-It implements the `latka` column of *Latka · Tablica transliteracyi* — a
+It implements the `latka` column of
+[Latka · Tablica transliteracyi](https://www.cmok.info/latka) — a
 one-letter-per-sound Belarusian Latin alphabet. It is deliberately different
 from official Łacinka, which uses digraphs and context-dependent spellings
 (`je/ie`, `jo/io`, `ju/iu`, `ja/ia`); see the table below.
